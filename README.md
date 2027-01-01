@@ -3,7 +3,7 @@
 <div align="center">
 
 <!-- Replace with your cover image, e.g. ./images/hass-dailywiki-cover.png -->
-[![Wiki of the Day](https://img.shields.io/badge/Wiki%20of%20the%20Day-Home%20Assistant%20Integration-00a3e0)](https://buymeacoffee.com/evias)
+[![Wiki of the Day](./images/hass-dailywiki-cover.png)](https://buymeacoffee.com/evias)
 
 [![Marketplace (HACS)](https://img.shields.io/badge/Marketplace%20(HACS)-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
