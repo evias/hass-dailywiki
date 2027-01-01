@@ -6,9 +6,20 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant import config_entries
+from homeassistant.config_entries import (
+    SOURCE_USER,
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+    OptionsFlowResult,
+)
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .const import CONF_LABEL, CONF_LANGUAGE, CONF_TOPICS, DOMAIN, LANGUAGES
 
@@ -18,14 +29,14 @@ def _parse_topics(raw: str) -> list[str]:
     return [t.strip() for t in raw.split(",") if t.strip()]
 
 
-class DailyWikiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class DailyWikiConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Wiki of the Day."""
 
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
 
@@ -48,10 +59,13 @@ class DailyWikiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_LABEL, default="Wiki of the Day"): str,
-                vol.Required(CONF_LANGUAGE, default="English"): vol.In(LANGUAGES),
+                vol.Required(CONF_LANGUAGE, default="English"): SelectSelector(
+                    SelectSelectorConfig(
+                        options=LANGUAGES, mode=SelectSelectorMode.DROPDOWN
+                    )
+                ),
                 vol.Required(
-                    CONF_TOPICS,
-                    default="Finances, Technology, Fitness",
+                    CONF_TOPICS, default="Finances, Technology, Fitness"
                 ): str,
             }
         )
@@ -60,22 +74,22 @@ class DailyWikiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(
-        config_entry: config_entries.ConfigEntry,
+        config_entry: ConfigEntry,
     ) -> DailyWikiOptionsFlow:
-        """Get the options flow for this handler."""
-        return DailyWikiOptionsFlow(config_entry)
+        """Create the options flow handler for this entry."""
+        return DailyWikiOptionsFlow()
 
 
-class DailyWikiOptionsFlow(config_entries.OptionsFlow):
-    """Handle options for Wiki of the Day entries."""
+class DailyWikiOptionsFlow(OptionsFlow):
+    """Handle options for Wiki of the Day entries.
 
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
+    Since 2024.11 the flow manager sets ``self.config_entry`` automatically;
+    it must not be assigned in the constructor.
+    """
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    ) -> OptionsFlowResult:
         """Manage the options."""
         if user_input is not None:
             topics = _parse_topics(user_input[CONF_TOPICS])
@@ -84,13 +98,18 @@ class DailyWikiOptionsFlow(config_entries.OptionsFlow):
                 data={CONF_LANGUAGE: user_input[CONF_LANGUAGE], CONF_TOPICS: topics},
             )
 
-        current_topics = self.config_entry.data.get(CONF_TOPICS, [])
+        entry = self.config_entry
+        current_topics = entry.data.get(CONF_TOPICS, [])
         schema = vol.Schema(
             {
                 vol.Required(
                     CONF_LANGUAGE,
-                    default=self.config_entry.data.get(CONF_LANGUAGE, "English"),
-                ): vol.In(LANGUAGES),
+                    default=entry.data.get(CONF_LANGUAGE, "English"),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=LANGUAGES, mode=SelectSelectorMode.DROPDOWN
+                    )
+                ),
                 vol.Required(CONF_TOPICS, default=", ".join(current_topics)): str,
             }
         )

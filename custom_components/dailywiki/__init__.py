@@ -9,6 +9,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
@@ -24,13 +25,16 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
 
+type DailyWikiConfigEntry = ConfigEntry[DailyWikiCoordinator]
+
 
 class DailyWikiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator fetching a random Wikipedia article for the day."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    config_entry: DailyWikiConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: DailyWikiConfigEntry) -> None:
         """Initialize the coordinator."""
-        self.entry = entry
         self._session = async_get_clientsession(hass)
         super().__init__(
             hass,
@@ -43,8 +47,8 @@ class DailyWikiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Fetch articles for the configured topics and pick one at random."""
         from .wikipedia import fetch_articles, pick_random_article
 
-        language = self.entry.data[CONF_LANGUAGE]
-        topics = self.entry.data.get(CONF_TOPICS, [])
+        language = self.config_entry.data[CONF_LANGUAGE]
+        topics = self.config_entry.data.get(CONF_TOPICS, [])
         articles = await fetch_articles(self._session, language, topics)
         article = pick_random_article(articles)
         if article is None:
@@ -54,7 +58,9 @@ class DailyWikiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return {"article": article, "articles": articles}
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(
+    hass: HomeAssistant, entry: DailyWikiConfigEntry
+) -> bool:
     """Set up Wiki of the Day from a config entry."""
     hass.data.setdefault(DOMAIN, {})
     if not hass.services.has_service(DOMAIN, SERVICE_GET_DAILY_WIKI):
@@ -62,14 +68,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     coordinator = DailyWikiCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
-    hass.data[DOMAIN][entry.entry_id] = coordinator
+    entry.runtime_data = coordinator
+    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(
+    hass: HomeAssistant, entry: DailyWikiConfigEntry
+) -> bool:
     """Unload a config entry."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id)
     return unload_ok
+
+
+async def async_reload_entry(
+    hass: HomeAssistant, entry: DailyWikiConfigEntry
+) -> None:
+    """Reload the entry when its options change."""
+    await hass.config_entries.async_reload(entry.entry_id)

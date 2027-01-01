@@ -12,7 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
-from . import DailyWikiCoordinator
+from . import DailyWikiCoordinator, DailyWikiConfigEntry
 from .const import (
     ATTR_ARTICLE,
     ATTR_ENTRY_ID,
@@ -29,11 +29,11 @@ from .wikipedia import slugify
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: DailyWikiConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the Wiki of the Day sensor from a config entry."""
-    coordinator: DailyWikiCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     async_add_entities([DailyWikiSensor(coordinator, entry)])
 
 
@@ -55,7 +55,6 @@ class DailyWikiSensor(CoordinatorEntity[DailyWikiCoordinator], SensorEntity):
         self._attr_name = label
         self._attr_unique_id = f"{entry.entry_id}_dailywiki"
         self.entity_id = f"sensor.dailywiki_{slug}"
-        self._label = label
         self._language = entry.data[CONF_LANGUAGE]
         self._topics = entry.data.get(CONF_TOPICS, [])
         self._last_update: datetime | None = None
