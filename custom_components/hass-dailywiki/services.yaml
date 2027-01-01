@@ -1,0 +1,20 @@
+get_daily_wiki:
+  name: Get daily wiki
+  description: >-
+    Fetch relevant Wikipedia articles from the configured topics and randomly
+    select one article for the day. Accepts no parameters.
+
+get_random_wiki:
+  name: Get random wiki
+  description: >-
+    Fetch relevant Wikipedia articles from the requested category and randomly
+    select one article from it.
+  fields:
+    category:
+      name: Category
+      description: >-
+        The topic category to search, e.g. "Technology". When omitted, the
+        categories configured on the entry are used.
+      example: Technology
+      selector:
+        text:

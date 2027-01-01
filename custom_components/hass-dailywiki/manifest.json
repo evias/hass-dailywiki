@@ -1,0 +1,13 @@
+{
+  "domain": "hass-dailywiki",
+  "name": "Wiki of the Day",
+  "categories": ["local_services"],
+  "codeowners": ["@evias"],
+  "config_flow": true,
+  "documentation": "https://github.com/evias/hass-dailywiki",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/evias/hass-dailywiki/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

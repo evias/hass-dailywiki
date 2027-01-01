@@ -1,0 +1,26 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "label": "Label",
+                    "language": "Language",
+                    "topics": "Topics (comma separated)"
+                }
+            }
+        },
+        "error": {
+            "no_topics": "Please provide at least one topic."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "data": {
+                    "language": "Language",
+                    "topics": "Topics (comma separated)"
+                }
+            }
+        }
+    }
+}
