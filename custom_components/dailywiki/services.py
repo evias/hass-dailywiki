@@ -7,10 +7,7 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
@@ -36,12 +33,11 @@ GET_RANDOM_WIKI_SCHEMA = vol.Schema(
 async def async_setup_services(hass: HomeAssistant) -> None:
     """Set up the Wiki of the Day actions."""
 
-    async def _article_for_entry(entry_id: str, category: str | None) -> dict[str, Any] | None:
-        """Fetch a random article for the entry owning the target entity."""
-        coordinator = hass.data[DOMAIN].get(entry_id)
-        if coordinator is None:
-            return None
-        entry = coordinator.entry
+    async def _article_for_entry(
+        coordinator, category: str | None
+    ) -> dict[str, Any] | None:
+        """Fetch a random article for the entry owning the coordinator."""
+        entry = coordinator.config_entry
         language = entry.data[CONF_LANGUAGE]
         topics = entry.data.get(CONF_TOPICS, [])
         if category:
@@ -57,8 +53,13 @@ async def async_setup_services(hass: HomeAssistant) -> None:
 
     async def handle_get_daily_wiki(call: ServiceCall) -> None:
         """Handle a get_daily_wiki action call (no parameters)."""
-        for entry_id, coordinator in list(hass.data[DOMAIN].items()):
-            article = await _article_for_entry(entry_id, None)
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            if not entry.state.recoverable:
+                continue
+            coordinator = entry.runtime_data
+            if coordinator is None:
+                continue
+            article = await _article_for_entry(coordinator, None)
             if article is not None:
                 coordinator.async_set_updated_data(
                     {"article": article, "articles": [article]}
@@ -66,14 +67,19 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                 _LOGGER.info(
                     "get_daily_wiki selected '%s' for entry %s",
                     article.get("title"),
-                    entry_id,
+                    entry.entry_id,
                 )
 
     async def handle_get_random_wiki(call: ServiceCall) -> None:
         """Handle a get_random_wiki action call with an optional category."""
         category = call.data.get("category")
-        for entry_id, coordinator in list(hass.data[DOMAIN].items()):
-            article = await _article_for_entry(entry_id, category)
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            if not entry.state.recoverable:
+                continue
+            coordinator = entry.runtime_data
+            if coordinator is None:
+                continue
+            article = await _article_for_entry(coordinator, category)
             if article is not None:
                 coordinator.async_set_updated_data(
                     {"article": article, "articles": [article]}
@@ -82,7 +88,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                     "get_random_wiki selected '%s' (category=%s) for entry %s",
                     article.get("title"),
                     category,
-                    entry_id,
+                    entry.entry_id,
                 )
 
     hass.services.async_register(

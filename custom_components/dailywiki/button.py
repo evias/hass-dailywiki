@@ -7,18 +7,18 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import DailyWikiCoordinator
-from .const import CONF_LABEL, DOMAIN
+from . import DailyWikiConfigEntry
+from .const import CONF_LABEL
 from .wikipedia import slugify
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: DailyWikiConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the Wiki of the Day buttons from a config entry."""
-    coordinator: DailyWikiCoordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = entry.runtime_data
     async_add_entities(
         [
             DailyWikiButton(coordinator, entry),
