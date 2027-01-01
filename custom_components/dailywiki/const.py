@@ -1,6 +1,6 @@
 """Constants for the Wiki of the Day integration."""
 
-DOMAIN = "hass-dailywiki"
+DOMAIN = "dailywiki"
 
 CONF_LABEL = "label"
 CONF_LANGUAGE = "language"

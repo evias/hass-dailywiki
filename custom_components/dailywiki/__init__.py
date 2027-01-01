@@ -35,7 +35,7 @@ class DailyWikiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         super().__init__(
             hass,
             _LOGGER,
-            name=f"hass-dailywiki_{entry.entry_id}",
+            name=f"dailywiki_{entry.entry_id}",
             update_interval=timedelta(hours=24),
         )
 

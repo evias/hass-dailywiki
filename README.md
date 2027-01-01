@@ -22,8 +22,8 @@ Each configured entry creates a `sensor.dailywiki_xxx` entity. The sensor **stat
 - ✅ One or many configuration entries, each with its own **label**, **language** and **topics**
 - ✅ Six supported languages: English 🇬🇧, French 🇫🇷, German 🇩🇪, Spanish 🇪🇸, Italian 🇮🇹 and Dutch 🇳🇱
 - ✅ Free-form topic categories, e.g. `Finances, Technology, Fitness`
-- ✅ `hass-dailywiki.get_daily_wiki` **action** — picks one article for the day (no parameters)
-- ✅ `hass-dailywiki.get_random_wiki` **action** — picks a random article from an optional `category`
+- ✅ `dailywiki.get_daily_wiki` **action** — picks one article for the day (no parameters)
+- ✅ `dailywiki.get_random_wiki` **action** — picks a random article from an optional `category`
 - ✅ Companion **button** entities to trigger the actions on demand
 - ✅ No API key required — uses the public MediaWiki API
 
@@ -43,7 +43,7 @@ Each configured entry creates a `sensor.dailywiki_xxx` entity. The sensor **stat
 
 ### Manual
 
-1. Copy the `custom_components/hass-dailywiki` folder into the `custom_components` directory of your Home Assistant configuration.
+1. Copy the `custom_components/dailywiki` folder into the `custom_components` directory of your Home Assistant configuration.
 2. Restart Home Assistant.
 
 ## Configuration
@@ -71,20 +71,20 @@ For each config entry you get:
 
 ## Actions
 
-### `hass-dailywiki.get_daily_wiki`
+### `dailywiki.get_daily_wiki`
 
 Fetches relevant Wikipedia articles from the topics configured on every entry and randomly selects **one article for the day**. Accepts no parameters.
 
 ```yaml
-action: hass-dailywiki.get_daily_wiki
+action: dailywiki.get_daily_wiki
 ```
 
-### `hass-dailywiki.get_random_wiki`
+### `dailywiki.get_random_wiki`
 
 Fetches relevant Wikipedia articles from the requested category and randomly selects **one article** from it.
 
 ```yaml
-action: hass-dailywiki.get_random_wiki
+action: dailywiki.get_random_wiki
 data:
   category: Technology
 ```
@@ -100,7 +100,7 @@ automation:
       - platform: time
         at: "08:00:00"
     action:
-      - action: hass-dailywiki.get_daily_wiki
+      - action: dailywiki.get_daily_wiki
 ```
 
 ## Support the project
