@@ -71,7 +71,7 @@ class DailyWikiSensor(CoordinatorEntity[DailyWikiCoordinator], SensorEntity):
         attrs: dict[str, Any] = {
             ATTR_LANGUAGE: self._language,
             ATTR_TOPICS: self._topics,
-            ATTR_ENTRY_ID: self.coordinator.entry.entry_id,
+            ATTR_ENTRY_ID: self.coordinator.config_entry.entry_id,
         }
         if self._article is not None:
             attrs[ATTR_ARTICLE] = self._article

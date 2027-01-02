@@ -6,14 +6,9 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import (
-    SOURCE_USER,
-    ConfigEntry,
-    ConfigFlow,
-    ConfigFlowResult,
-    OptionsFlow,
-    OptionsFlowResult,
-)
+from homeassistant import config_entries
+from homeassistant.data_entry_flow import FlowResult
+
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     SelectSelector,
@@ -29,14 +24,14 @@ def _parse_topics(raw: str) -> list[str]:
     return [t.strip() for t in raw.split(",") if t.strip()]
 
 
-class DailyWikiConfigFlow(ConfigFlow, domain=DOMAIN):
+class DailyWikiConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Wiki of the Day."""
 
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
 
@@ -74,13 +69,13 @@ class DailyWikiConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(
-        config_entry: ConfigEntry,
+        config_entry: config_entries.ConfigEntry,
     ) -> DailyWikiOptionsFlow:
         """Create the options flow handler for this entry."""
         return DailyWikiOptionsFlow()
 
 
-class DailyWikiOptionsFlow(OptionsFlow):
+class DailyWikiOptionsFlow(config_entries.OptionsFlow):
     """Handle options for Wiki of the Day entries.
 
     Since 2024.11 the flow manager sets ``self.config_entry`` automatically;
@@ -89,7 +84,7 @@ class DailyWikiOptionsFlow(OptionsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> OptionsFlowResult:
+    ) -> FlowResult:
         """Manage the options."""
         if user_input is not None:
             topics = _parse_topics(user_input[CONF_TOPICS])

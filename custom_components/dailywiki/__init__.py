@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.importlib import async_import_module
 
 from .const import (
     CONF_LANGUAGE,
@@ -20,6 +21,8 @@ from .const import (
     SERVICE_GET_DAILY_WIKI,
 )
 from .services import async_setup_services
+
+from .wikipedia import fetch_articles, pick_random_article
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,8 +48,6 @@ class DailyWikiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch articles for the configured topics and pick one at random."""
-        from .wikipedia import fetch_articles, pick_random_article
-
         language = self.config_entry.data[CONF_LANGUAGE]
         topics = self.config_entry.data.get(CONF_TOPICS, [])
         articles = await fetch_articles(self._session, language, topics)
