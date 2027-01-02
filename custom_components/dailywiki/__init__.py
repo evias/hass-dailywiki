@@ -22,6 +22,8 @@ from .const import (
 )
 from .services import async_setup_services
 
+from .wikipedia import fetch_articles, pick_random_article
+
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
@@ -46,14 +48,10 @@ class DailyWikiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch articles for the configured topics and pick one at random."""
-        wikipedia = await async_import_module(
-            self.hass, f"homeassistant.components.dailywiki.wikipedia"
-        )
-
         language = self.config_entry.data[CONF_LANGUAGE]
         topics = self.config_entry.data.get(CONF_TOPICS, [])
-        articles = await wikipedia.fetch_articles(self._session, language, topics)
-        article = wikipedia.pick_random_article(articles)
+        articles = await fetch_articles(self._session, language, topics)
+        article = pick_random_article(articles)
         if article is None:
             _LOGGER.warning(
                 "No Wikipedia articles found for topics %s (%s)", topics, language
